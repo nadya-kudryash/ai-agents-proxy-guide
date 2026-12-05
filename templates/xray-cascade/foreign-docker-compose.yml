@@ -1,0 +1,10 @@
+services:
+  xray-reality:
+    image: ghcr.io/xtls/xray-core:latest
+    container_name: xray-reality
+    restart: unless-stopped
+    ports:
+      - "REALITY_PORT:REALITY_PORT/tcp"
+    volumes:
+      - ./config.json:/etc/xray/config.json:ro
+    command: ["run", "-c", "/etc/xray/config.json"]

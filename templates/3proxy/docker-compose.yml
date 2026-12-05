@@ -1,0 +1,22 @@
+services:
+  3proxy-http:
+    image: tarampampam/3proxy:2
+    container_name: 3proxy-http
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT}:3128/tcp"
+    environment:
+      PROXY_LOGIN: ${PROXY_LOGIN}
+      PROXY_PASSWORD: ${PROXY_PASSWORD}
+    command: ["proxy", "-p3128"]
+
+  3proxy-socks5:
+    image: tarampampam/3proxy:2
+    container_name: 3proxy-socks5
+    restart: unless-stopped
+    ports:
+      - "${SOCKS_PORT}:1080/tcp"
+    environment:
+      PROXY_LOGIN: ${PROXY_LOGIN}
+      PROXY_PASSWORD: ${PROXY_PASSWORD}
+    command: ["socks", "-p1080"]
