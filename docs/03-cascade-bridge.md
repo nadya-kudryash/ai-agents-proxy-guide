@@ -70,6 +70,7 @@ nano ~/xray-reality/config.json
 ```json
 {
   "log": {
+    "access": "none",
     "loglevel": "warning"
   },
   "inbounds": [
@@ -134,6 +135,11 @@ services:
     image: ghcr.io/xtls/xray-core:latest
     container_name: xray-reality
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       - "REALITY_PORT:REALITY_PORT/tcp"
     volumes:
@@ -191,6 +197,7 @@ sudo nano /usr/local/etc/xray/config.json
 ```json
 {
   "log": {
+    "access": "none",
     "loglevel": "warning"
   },
   "inbounds": [
@@ -302,3 +309,5 @@ curl -s -o /dev/null -w "%{http_connect}\n" -x "http://RU_IP:HTTP_PORT" https://
 ---
 
 **Дальше:** настройте удобные алиасы на компьютере 👉 [docs/04-client-usage.md](04-client-usage.md).
+
+> **Хотите повысить устойчивость моста к блокировкам?** Добавьте второй независимый канал по **IPv6 + XHTTP** с автоматическим переключением (бесплатно на тех же двух серверах) 👉 [docs/07-ipv6-failover.md](07-ipv6-failover.md).

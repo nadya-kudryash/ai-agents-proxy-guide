@@ -1,0 +1,139 @@
+{
+  "log": {
+    "access": "none",
+    "loglevel": "warning"
+  },
+  "inbounds": [
+    {
+      "tag": "http-in",
+      "listen": "0.0.0.0",
+      "port": HTTP_PORT,
+      "protocol": "http",
+      "settings": {
+        "accounts": [
+          {
+            "user": "PROXY_LOGIN",
+            "pass": "PROXY_PASSWORD"
+          }
+        ],
+        "allowTransparent": false
+      }
+    },
+    {
+      "tag": "socks-in",
+      "listen": "0.0.0.0",
+      "port": SOCKS_PORT,
+      "protocol": "socks",
+      "settings": {
+        "auth": "password",
+        "accounts": [
+          {
+            "user": "PROXY_LOGIN",
+            "pass": "PROXY_PASSWORD"
+          }
+        ],
+        "udp": true
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "f1-ipv4-vision",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "FOREIGN_IP",
+            "port": REALITY_PORT,
+            "users": [
+              {
+                "id": "YOUR_UUID",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "show": false,
+          "fingerprint": "chrome",
+          "serverName": "www.microsoft.com",
+          "publicKey": "YOUR_PUBLIC_KEY",
+          "shortId": "YOUR_SHORT_ID",
+          "spiderX": ""
+        }
+      }
+    },
+    {
+      "tag": "f1-ipv6-xhttp",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "FOREIGN_IPV6",
+            "port": REALITY_V6_PORT,
+            "users": [
+              {
+                "id": "YOUR_V6_UUID",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "xhttp",
+        "xhttpSettings": {
+          "path": "/YOUR_XHTTP_PATH",
+          "mode": "auto"
+        },
+        "security": "reality",
+        "realitySettings": {
+          "show": false,
+          "fingerprint": "chrome",
+          "serverName": "YOUR_V6_SNI",
+          "publicKey": "YOUR_V6_PUBLIC_KEY",
+          "shortId": "YOUR_V6_SHORT_ID",
+          "spiderX": ""
+        }
+      }
+    }
+  ],
+  "observatory": {
+    "subjectSelector": [
+      "f1-"
+    ],
+    "probeURL": "https://www.gstatic.com/generate_204",
+    "probeInterval": "30s",
+    "enableConcurrency": true
+  },
+  "routing": {
+    "domainStrategy": "AsIs",
+    "balancers": [
+      {
+        "tag": "f1-balancer",
+        "selector": [
+          "f1-"
+        ],
+        "strategy": {
+          "type": "leastPing"
+        },
+        "fallbackTag": "f1-ipv4-vision"
+      }
+    ],
+    "rules": [
+      {
+        "type": "field",
+        "inboundTag": [
+          "http-in",
+          "socks-in"
+        ],
+        "balancerTag": "f1-balancer"
+      }
+    ]
+  }
+}

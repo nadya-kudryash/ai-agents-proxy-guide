@@ -70,7 +70,31 @@ sudo apt-get -o DPkg::Lock::Timeout=120 update
 
 ---
 
-## 7. Полезные команды для диагностики
+## 7. Ошибка `open /etc/xray/config.json: permission denied` в Docker-контейнере Xray
+
+Официальный образ `ghcr.io/xtls/xray-core:latest` запускается от непривилегированного пользователя внутри контейнера. Если выставить на `config.json` права `600` (только для владельца на хосте), Xray внутри контейнера не сможет его прочитать.
+
+**Решение:** закройте саму папку правами `700` (чужие пользователи на хосте не смогут в неё зайти), а файлу конфига дайте `644`:
+```bash
+chmod 700 ~/xray-reality-v6
+chmod 644 ~/xray-reality-v6/config.json
+```
+
+---
+
+## 8. В режиме `network_mode: host` (IPv6-канал) сайты видят IPv6 вместо IPv4
+
+Когда контейнер Xray на зарубежном VPS запущен с `network_mode: host` (чтобы принимать IPv6), без явного ограничения исходящие запросы к dual-stack сайтам тоже уходят по IPv6 — из-за этого AI-сервисы и сайты за Cloudflare могут чаще показывать капчи или `403`.
+
+**Решение:** в `outbounds` (`freedom`) на зарубежном сервере укажите `"streamSettings": { "sockopt": { "domainStrategy": "ForceIPv4" } }` и проверьте выход через dual-stack эндпоинт:
+```bash
+curl -x "http://PROXY_LOGIN:PROXY_PASSWORD@PROXY_IP:HTTP_PORT" https://api64.ipify.org
+```
+Команда должна вернуть именно **IPv4** вашего зарубежного сервера.
+
+---
+
+## 9. Полезные команды для диагностики
 
 ```bash
 # Проверить, какие порты открыты в фаерволе:
@@ -84,6 +108,7 @@ sudo journalctl -u xray -n 30 --no-pager
 
 # Логи Docker-контейнеров (на зарубежном VPS):
 docker logs --tail 30 xray-reality
+docker logs --tail 30 xray-reality-v6
 docker logs --tail 30 3proxy-http
 docker logs --tail 30 3proxy-socks5
 ```

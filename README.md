@@ -74,6 +74,7 @@
 ### Дополнительно
 - Удобный вход на серверы по SSH короткой командой (и доступ к зарубежному серверу с мобильного интернета через российский мост): 👉 [docs/05-ssh-proxyjump.md](docs/05-ssh-proxyjump.md)
 - Что-то не заработало? Разбор частых ошибок: 👉 [docs/06-troubleshooting.md](docs/06-troubleshooting.md)
+- **Продвинутый уровень (для Варианта 2):** бесплатный резервный канал **IPv6 + XHTTP** с автоматическим переключением (`failover`) и сохранением прежнего IPv4-выхода: 👉 [docs/07-ipv6-failover.md](docs/07-ipv6-failover.md)
 
 ---
 
@@ -89,15 +90,20 @@
 │   ├── 03-cascade-bridge.md           # Вариант 2: каскадный мост РФ → Зарубеж (Xray + VLESS Reality)
 │   ├── 04-client-usage.md             # Запуск агентов и алиасы (Linux / macOS / Windows)
 │   ├── 05-ssh-proxyjump.md            # Удобный SSH (~/.ssh/config и ProxyJump)
-│   └── 06-troubleshooting.md          # Частые проблемы и их решения
+│   ├── 06-troubleshooting.md          # Частые проблемы и их решения
+│   └── 07-ipv6-failover.md            # Продвинутый уровень: резерв IPv6 + XHTTP и автопереключение
 └── templates/                         # Готовые шаблоны конфигов с плейсхолдерами
     ├── 3proxy/
     │   ├── docker-compose.yml
     │   └── .env.example
-    └── xray-cascade/
-        ├── foreign-docker-compose.yml
-        ├── foreign-config.json
-        └── ru-config.json
+    ├── xray-cascade/
+    │   ├── foreign-docker-compose.yml
+    │   ├── foreign-config.json
+    │   └── ru-config.json
+    └── xray-failover/
+        ├── foreign-v6-docker-compose.yml
+        ├── foreign-v6-config.json
+        └── ru-failover-config.json
 ```
 
 ---

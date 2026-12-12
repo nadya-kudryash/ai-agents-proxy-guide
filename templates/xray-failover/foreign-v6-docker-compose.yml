@@ -1,0 +1,14 @@
+services:
+  xray-reality-v6:
+    image: ghcr.io/xtls/xray-core:latest
+    container_name: xray-reality-v6
+    restart: unless-stopped
+    network_mode: host
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    volumes:
+      - ./config.json:/etc/xray/config.json:ro
+    command: ["run", "-c", "/etc/xray/config.json"]
