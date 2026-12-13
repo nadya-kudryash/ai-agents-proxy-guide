@@ -242,7 +242,6 @@ Environment=XDG_DATA_HOME=/var/lib/caddy
 Environment=XDG_CONFIG_HOME=/var/lib/caddy
 EnvironmentFile=/etc/caddy/env
 ExecStart=/usr/local/bin/caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
-ExecReload=/usr/local/bin/caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile --force
 TimeoutStopSec=5s
 LimitNOFILE=1048576
 MemoryMax=256M
@@ -262,7 +261,7 @@ ReadWritePaths=/var/lib/caddy
 WantedBy=multi-user.target
 ```
 
-> **Важно про безопасность:** в `ExecStart` намеренно **нет** флага `--environ` — с ним Caddy печатает все переменные окружения (включая пароли из `/etc/caddy/env`) в системный журнал `journald`.
+> **Важно про безопасность и перезапуск:** в `ExecStart` намеренно **нет** флага `--environ` — с ним Caddy печатает все переменные окружения (включая пароли из `/etc/caddy/env`) в системный журнал `journald`. Так как в `Caddyfile` отключён Admin API (`admin off`), изменения конфига применяются через `sudo systemctl restart caddy.service` (а строчка `After=... xray.service` безвредна и для Варианта 1 с `3proxy`, где `xray.service` отсутствует).
 
 ### 2.6. Проверьте конфиг, откройте `443/tcp` и запустите `caddy.service`
 
