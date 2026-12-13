@@ -6,6 +6,9 @@
 - `HTTP_PORT` / `SOCKS_PORT` — ваши порты прокси.
 - `PROXY_LOGIN` и `PROXY_PASSWORD` — ваш логин и пароль прокси.
 
+> **Если вы дополнительно настроили скрытый HTTPS-прокси на порту `443` ([docs/08-https-proxy.md](08-https-proxy.md)):**  
+> Во всех командах и алиасах ниже просто замените `http://PROXY_LOGIN:PROXY_PASSWORD@PROXY_IP:HTTP_PORT` на `https://HTTPS_PROXY_USER:HTTPS_PROXY_PASS@PROXY_IP:443` (переменные `HTTP_PROXY` и `HTTPS_PROXY` остаются прежними, дополнительные программы на компьютер ставить не нужно).
+
 ---
 
 ## 1. Разовый запуск в терминале (без сохранения)

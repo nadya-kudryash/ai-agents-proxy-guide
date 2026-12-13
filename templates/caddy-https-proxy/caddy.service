@@ -1,0 +1,31 @@
+[Unit]
+Description=Caddy HTTPS Forward Proxy (probe-resistant)
+After=network-online.target xray.service
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=caddy
+Group=caddy
+Environment=XDG_DATA_HOME=/var/lib/caddy
+Environment=XDG_CONFIG_HOME=/var/lib/caddy
+EnvironmentFile=/etc/caddy/env
+ExecStart=/usr/local/bin/caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+ExecReload=/usr/local/bin/caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile --force
+TimeoutStopSec=5s
+LimitNOFILE=1048576
+MemoryMax=256M
+Restart=on-failure
+RestartSec=3s
+
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/etc/caddy /var/www
+ReadWritePaths=/var/lib/caddy
+
+[Install]
+WantedBy=multi-user.target

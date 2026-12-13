@@ -66,7 +66,9 @@ sudo apt-get -o DPkg::Lock::Timeout=120 update
 
 Некоторые провайдеры (DPI / ТСПУ) анализируют **незашифрованный** SOCKS5/HTTP трафик даже на первом плече (до российского VPS): видя внутри открытого запроса заблокированный домен или IP, DPI может молча сбрасывать пакет.
 
-**Как решить:** добавить шифрование и на первое плечо (например, входной `VLESS + Reality` на российском VPS и клиент `Happ` / `Hiddify` / `v2rayN` / `Nekoray` на устройстве).
+**Как решить:** добавить шифрование и на первое плечо:
+- **Без программ на компьютере:** поднять скрытый HTTPS-прокси на порту `443` поверх моста (`Caddy + forwardproxy`, без домена) 👉 [docs/08-https-proxy.md](08-https-proxy.md).
+- **Максимальный обход жёсткого мобильного DPI:** добавить входной `VLESS + Reality` на российском VPS и клиент `Happ` / `Hiddify` / `v2rayN` / `Nekoray` на устройстве.
 
 ---
 
@@ -94,7 +96,21 @@ curl -x "http://PROXY_LOGIN:PROXY_PASSWORD@PROXY_IP:HTTP_PORT" https://api64.ipi
 
 ---
 
-## 9. Полезные команды для диагностики
+## 9. `Caddy + forwardproxy` на порту `443` не пропускает `CONNECT` или не отдаёт сертификат по IP
+
+Если в `/etc/caddy/Caddyfile` написать просто `https://PROXY_IP:443 { ... }`, Caddy создаёт хост-матчер строго под `Host: PROXY_IP` — но в прокси-запросах `CONNECT api.anthropic.com:443` заголовок `Host` содержит целевой домен, и запрос не доходит до `forward_proxy`. Кроме того, клиенты не отправляют SNI при подключении к голому IP.
+
+**Решение:** в глобальном блоке укажите `default_sni PROXY_IP`, а блок сайта объявляйте через запятую с общим `:443`:
+```caddyfile
+:443, https://PROXY_IP {
+    ...
+}
+```
+Также не добавляйте флаг `--environ` в `ExecStart` файла `caddy.service`, иначе Caddy выведет пароли из `/etc/caddy/env` в `journald`.
+
+---
+
+## 10. Полезные команды для диагностики
 
 ```bash
 # Проверить, какие порты открыты в фаерволе:
@@ -103,8 +119,9 @@ sudo ufw status numbered
 # Проверить, какие процессы реально слушают порты:
 sudo ss -tlnp
 
-# Логи Xray (на российском VPS):
+# Логи Xray и Caddy (на российском VPS):
 sudo journalctl -u xray -n 30 --no-pager
+sudo journalctl -u caddy -n 30 --no-pager
 
 # Логи Docker-контейнеров (на зарубежном VPS):
 docker logs --tail 30 xray-reality

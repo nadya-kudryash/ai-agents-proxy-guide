@@ -1,0 +1,29 @@
+{
+	auto_https disable_redirects
+	default_sni PROXY_IP
+	admin off
+	order forward_proxy before file_server
+	log {
+		level INFO
+	}
+}
+
+:443, https://PROXY_IP {
+	tls {
+		issuer acme {
+			disable_http_challenge
+			profile shortlived
+		}
+	}
+
+	forward_proxy {
+		basic_auth {$HTTPS_PROXY_USER} {$HTTPS_PROXY_PASS}
+		hide_ip
+		hide_via
+		probe_resistance
+		upstream {$UPSTREAM_HTTP_PROXY}
+	}
+
+	root * /var/www/decoy
+	file_server
+}
